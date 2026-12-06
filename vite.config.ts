@@ -46,6 +46,9 @@ export default defineConfig(({ command, mode }) => {
   }
   return {
     base,
+    server: {
+      proxy: { '/api': 'http://localhost:3001' },
+    },
     plugins: [react(), {
       name: 'preload-first-workspace-schematic',
       apply: 'build',

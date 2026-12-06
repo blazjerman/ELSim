@@ -16,6 +16,10 @@ The app supports static hosts with a project subpath such as GitHub Pages. Build
 
 For local simulation, build the engine with Emscripten 5.0.7 and the pinned ngspice source as described in [the WASM build notes](engine/wasm/README.md); the Vite development server serves that ignored local runtime. The WASM binary is not committed, built by Pages, or included in the standard production build; each developer builds it locally when needed. The worker message, diagnostic, run metadata, and netlist source-map contract is documented in [the engine protocol schema](schemas/engine-protocol.schema.json). See [ROADMAP.md](ROADMAP.md) for the staged implementation plan.
 
+## School project branch: accounts and community
+
+On the `school-project` branch, the app also includes a small Node.js/Express API backed by PostgreSQL. It provides registration and login, private circuit storage, public circuit publishing, comments, reports, and administrator moderation. Start the database and API using [the backend setup guide](docs/SCHOOL_PROJECT_BACKEND.md). The API and database do not run on GitHub Pages; Pages can host only the frontend, so a deployed version needs a separate Node.js API host and PostgreSQL service. The guide includes class, login-sequence, and database diagrams, plus a plain-language explanation of the password salt and hash.
+
 ## Run the web app
 
 Requires Node.js and npm. From this directory:

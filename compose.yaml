@@ -1,0 +1,19 @@
+services:
+  database:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: elsim
+      POSTGRES_USER: elsim_dev
+      POSTGRES_PASSWORD: elsim_dev_password
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - elsim-school-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U elsim_dev -d elsim"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  elsim-school-db:

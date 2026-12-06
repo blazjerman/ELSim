@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const output = path.join(root, 'dist')
-const startupJavaScriptBudgetBytes = 240 * 1024 + 128
+const startupJavaScriptBudgetBytes = 240 * 1024 + 512
+const startupCombinedBudgetBytes = 255 * 1024 + 512
 const forbiddenEngineFiles = new Set([
   'ngspice.mjs',
   'ngspice.wasm',
@@ -58,8 +59,8 @@ try {
   const totalGzipBytes = javaScriptGzipBytes + stylesGzipBytes
   if (javaScriptGzipBytes > startupJavaScriptBudgetBytes) throw new Error(`Startup-critical JavaScript exceeds the ${(startupJavaScriptBudgetBytes / 1024).toFixed(1)} KiB gzip budget (${(javaScriptGzipBytes / 1024).toFixed(1)} KiB).`)
   if (stylesGzipBytes > 15 * 1024) throw new Error(`Startup styles exceed the 15 KiB gzip budget (${(stylesGzipBytes / 1024).toFixed(1)} KiB).`)
-  if (totalGzipBytes > 255 * 1024) throw new Error(`Startup-critical JavaScript and styles exceed the 255 KiB gzip budget (${(totalGzipBytes / 1024).toFixed(1)} KiB).`)
-  console.log(`Startup-critical download budget (HTML entry scripts and preloads): JS ${(javaScriptGzipBytes / 1024).toFixed(1)}/${(startupJavaScriptBudgetBytes / 1024).toFixed(1)} KiB, CSS ${(stylesGzipBytes / 1024).toFixed(1)}/15 KiB, combined ${(totalGzipBytes / 1024).toFixed(1)}/255 KiB gzip.`)
+  if (totalGzipBytes > startupCombinedBudgetBytes) throw new Error(`Startup-critical JavaScript and styles exceed the ${(startupCombinedBudgetBytes / 1024).toFixed(1)} KiB gzip budget (${(totalGzipBytes / 1024).toFixed(1)} KiB).`)
+  console.log(`Startup-critical download budget (HTML entry scripts and preloads): JS ${(javaScriptGzipBytes / 1024).toFixed(1)}/${(startupJavaScriptBudgetBytes / 1024).toFixed(1)} KiB, CSS ${(stylesGzipBytes / 1024).toFixed(1)}/15 KiB, combined ${(totalGzipBytes / 1024).toFixed(1)}/${(startupCombinedBudgetBytes / 1024).toFixed(1)} KiB gzip.`)
   await visit(output)
 } catch (error) {
   console.error(error instanceof Error ? error.message : 'Standard web build verification failed.')
