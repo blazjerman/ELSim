@@ -1,0 +1,278 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{geometry}
+ \geometry{
+ a4paper,
+ total={170mm,257mm},
+ left=20mm,
+ top=20mm,
+ }
+ \usepackage{graphicx}
+\usepackage{float}
+ \usepackage{titling}
+
+ \title{ELSim: A Browser-Based Circuit Simulator}
+\author{Blaž Jerman}
+\date{November 2026}
+ 
+ \usepackage{fancyhdr}
+\fancypagestyle{plain}{%  the preset of fancyhdr 
+    \fancyhf{} % clear all header and footer fields
+    \fancyfoot[R]
+    {\includegraphics[width=3cm]
+    {famnit-logo.jpeg}}
+    
+    \fancyfoot[L]{\thedate}
+    \fancyhead[L]{Description of Assignment}
+    \fancyhead[R]{\theauthor}
+}
+\makeatletter
+\def\@maketitle{%
+  \newpage
+  \null
+  \vskip 1em%
+  \begin{center}%
+  \let \footnote \thanks
+    {\LARGE \@title \par}%
+    \vskip 1em%
+    %{\large \@date}%
+  \end{center}%
+  \par
+  \vskip 4em}
+\makeatother
+
+\usepackage{lipsum}  
+\usepackage{cmbright}
+
+\begin{document}
+
+\maketitle
+
+\noindent\begin{tabular}{@{}ll}
+    Student & \theauthor\\
+     %Promotor &  dr. \\
+     %Co-promotors & ing. Jarne Van Mulders, ing. Guus Leenders
+\end{tabular}
+
+\section{Introduction}
+ELSim is a browser-based circuit simulator for students and hobbyists. Its goal is to make circuit simulation easier for beginners by combining schematic editing, visual feedback, and ngspice simulation. The project is inspired by the interactive approach of Falstad/CircuitJS and the analysis tools of LTspice~\cite{falstad,ltspice}.
+
+Beginners may find it difficult to connect circuit theory with the behaviour of a circuit. Simulation lets them test ideas and see the effect of changes before building a physical circuit. ELSim aims to support this learning process through an interface that makes circuits easy to edit and results easy to inspect.
+
+Users can build circuits, change component values, and observe voltages, currents, and waveforms without installing a desktop application. Simulations run in the browser on the user's machine. The planned platform also includes user accounts, private circuit storage, and a public library where users can share circuits. Other users can open these examples, discuss how they work, and suggest improvements. Administrators will manage users and moderate public content.
+
+For example, a student can build an RC filter, simulate its response, and change the resistance or capacitance to see the effect. The student can compare the results with the expected behaviour from circuit theory. They can then publish the circuit with a question or explanation, allowing other users to comment and suggest changes. This connects individual experimentation with learning from others.
+
+The current implementation provides the browser editor and ngspice integration. The account, database, sharing, and discussion features are planned. This report presents the requirements, technology choices, architecture, and implementation plan for the platform.
+
+
+
+\section{Requirements}
+\subsection{Functional requirements}
+\begin{enumerate}
+\item Create and edit circuit schematics, including components, wires, and component values.
+\item Simulate circuits with ngspice and display voltages, currents, and waveforms.
+\item Provide example circuits to help beginners understand how circuits work.
+\item Allow users to register, log in, and log out.
+\item Allow registered users to save and manage their private circuits.
+\item Allow users to publish circuits and share them.
+\item Allow visitors to browse and search public circuits.
+\item Allow registered users to comment on shared circuits, explain their operation, and suggest improvements.
+\item Allow administrators to manage users and moderate public circuits and comments.
+\item Support importing and exporting circuit projects.
+\end{enumerate}
+
+\newpage
+
+\subsection{Non-functional requirements}
+\begin{enumerate}
+\item \textbf{Availability:} The system must be available online, with a working database connection for user accounts, saved circuits, and comments.
+\item \textbf{Usability:} The interface must be easy for beginners to use, with clear controls, units, and understandable error messages.
+\item \textbf{Performance:} Circuit simulation must run without blocking the editor. Loading circuits and browsing public content should remain responsive during normal use.
+\item \textbf{Security and privacy:} Passwords must be securely hashed. Users must only access private circuits they own, and administrative functions must be restricted to administrators.
+\item \textbf{Reliability:} Saved circuits must retain their contents. Failed saves or simulations must be clearly reported without discarding the user's work.
+\item \textbf{Compatibility:} The application must work in modern web browsers across different operating systems without requiring a desktop installation.
+\item \textbf{Maintainability:} The system must support regular updates to fix errors and keep dependencies up to date. The editor, simulation engine, and backend must have clear responsibilities.
+\item \textbf{Documentation:} The system must include documentation for installation, maintenance, and deployment.
+\end{enumerate}
+
+
+
+\subsection{Technical requirements}
+The project requires a browser frontend, a simulation engine, a backend API, and a database. The frontend must support circuit editing, simulation controls, and result visualisation. The simulation engine must process circuit descriptions locally in a browser worker and return results without blocking the interface. The backend must manage authentication, access permissions, saved circuits, sharing, comments, and administration. The database must store users, circuits, and community content with their relationships. The frontend must exchange JSON data with the backend over HTTPS, while only the backend accesses the database.
+
+\section{Technological choices}
+The following tables compare three options for each technical block. Yes means the feature is provided directly. No means it is not provided directly and may need additional code or tools.
+
+\subsection{Backend}
+The backend will use Node.js with Express. The website mainly needs user login, circuit posts, and comments, so several frameworks could meet its needs. Express is selected for a small JavaScript API. NestJS adds more application structure, while Django includes a user account system. With Express, authentication and permissions must be implemented separately.
+
+\begin{table}[htbp]
+\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{p{6cm}ccc}
+\hline
+Feature & Express & NestJS & Django \\
+\hline
+Can provide an HTTP API & Yes & Yes & Yes \\
+Built-in user account system & No & No & Yes \\
+\hline
+\end{tabular}}
+\caption{Backend comparison.}
+\end{table}
+
+\subsection{Frontend}
+React is selected for reusable panels, controls, and forms. It helps update the interface when circuit data changes. Vue provides similar features. Plain JavaScript is also possible, but the interface updates would need to be managed manually. All three can communicate with WebAssembly.
+
+\begin{table}[htbp]
+\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{p{6cm}ccc}
+\hline
+Feature & React & Vue & \shortstack{Plain\\JavaScript} \\
+\hline
+Runs in the browser & Yes & Yes & Yes \\
+Provides a UI component and state library & Yes & Yes & No \\
+Can call WebAssembly functions & Yes & Yes & Yes \\
+\hline
+\end{tabular}}
+\caption{Frontend comparison.}
+\end{table}
+
+\subsection{Development and build tool}
+Vite is selected to help include the WebAssembly files, JavaScript loader, and simulation worker in the application. Webpack can also do this. Without a build tool, file paths and dependencies would need to be managed manually. Neither Vite nor Webpack compiles ngspice; Emscripten performs that step.
+
+\begin{table}[htbp]
+\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{p{6cm}ccc}
+\hline
+Feature & Vite & Webpack & \shortstack{No build\\tool} \\
+\hline
+Automatically bundles imported dependencies & Yes & Yes & No \\
+Handles imported asset URLs & Yes & Yes & No \\
+Bundles Web Worker code & Yes & Yes & No \\
+\hline
+\end{tabular}}
+\caption{Build-tool comparison.}
+\end{table}
+
+\subsection{Database}
+PostgreSQL will store users, circuits, posts, and comments. The website does not need specialised database features. MySQL could also meet its requirements. SQLite is simpler to set up because it does not require a database server, but only one writer can write at a time. PostgreSQL is selected for shared storage and supports storing circuit documents as JSON.
+
+\begin{table}[htbp]
+\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{p{6cm}ccc}
+\hline
+Feature & PostgreSQL & MySQL & SQLite \\
+\hline
+Relational tables and SQL & Yes & Yes & Yes \\
+Uses a separate database server & Yes & Yes & No \\
+Supports simultaneous write transactions & Yes & Yes & No \\
+\hline
+\end{tabular}}
+\caption{Database comparison.}
+\end{table}
+
+\subsection{Simulation engine and compiler}
+Ngspice is selected because it provides a SPICE solver and device models. Writing a new solver in JavaScript would require implementing and testing the numerical calculations. Reusing ngspice avoids that work.
+
+A normal ngspice executable cannot run directly inside a browser. Emscripten compiles its C source into WebAssembly and generates JavaScript code for loading and calling it. This compilation happens before deployment. Users download the compiled files and run them in their browsers.
+
+\begin{table}[htbp]
+\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{p{6cm}ccc}
+\hline
+Feature & \shortstack{Browser\\WebAssembly} & \shortstack{Server\\ngspice} & \shortstack{Desktop\\ngspice} \\
+\hline
+Uses the ngspice solver & Yes & Yes & Yes \\
+Runs calculations on the user's machine & Yes & No & Yes \\
+Works without a desktop installation & Yes & Yes & No \\
+\hline
+\end{tabular}}
+\caption{Ngspice execution options.}
+\end{table}
+
+Browser-side WebAssembly is selected because it combines local calculation with browser access. Running ngspice on a server would require sending the circuit to the server and returning the results. It would also use server resources for every simulation. A desktop application could calculate locally, but would require installation. Local execution avoids network delays for each run, although a powerful server could still calculate some circuits faster.
+
+The editor converts the schematic into a netlist containing the connections, component values, and analysis settings. JavaScript passes this netlist to the compiled ngspice engine. Ngspice returns numerical results, which the frontend uses to display voltages, currents, and waveforms. Emscripten's JavaScript interface connects the browser code to the compiled engine.
+
+Simulation runs in a Web Worker so the calculation does not block the editor. The frontend sends requests to the worker and receives the results through messages. The worker keeps the interface responsive; it does not automatically make the calculation faster or use several CPU cores.
+
+The main limitations are the engine download and the user's available processing power and memory. Large circuits may run slowly on weaker devices. The application must report simulation errors clearly. Results should be checked against simple analytical examples and a native ngspice run using the same models and settings.
+
+\section{Architecture}
+
+The React frontend sends account and community requests to the Express API. The API checks permissions and stores data in PostgreSQL. Circuit simulation runs separately in the browser, as described in the previous section.
+
+\subsection{Class diagram}
+
+Figure~\ref{fig:architecture-class} shows the main backend entities and their operations. The operations summarize what the API does with each entity.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{class_diagram.png}
+  \caption{Class diagram of the main backend entities.}
+  \label{fig:architecture-class}
+\end{figure}
+
+\subsection{Database}
+
+Figure~\ref{fig:architecture-db} shows the five tables defined in \texttt{server/schema.sql}. A user can own circuits, have sessions, write comments, and submit reports. Each comment and report also belongs to a circuit. Foreign keys enforce these links.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{DB.png}
+  \caption{PostgreSQL tables and their foreign key relationships.}
+  \label{fig:architecture-db}
+\end{figure}
+
+\subsection{Login and password storage}
+
+Figure~\ref{fig:architecture-login} shows the login flow. The browser sends the email and password to \texttt{/api/auth/login}. The server looks up the user by email and checks the password. If the check fails, it returns HTTP 401. On success, the server creates a session, stores a hash of the session token in PostgreSQL, and sends the token in an \texttt{HttpOnly} cookie.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{sequence_diagram.png}
+  \caption{Login sequence for valid and invalid credentials.}
+  \label{fig:architecture-login}
+\end{figure}
+
+When a user registers, \texttt{server/password.js} generates a random salt and uses it with the password to create a hash. The registration handler in \texttt{server/app.js} saves only the hash and salt.
+
+A salt is a random value stored alongside the hash. It makes identical passwords produce different hashes for different accounts and prevents an attacker from reusing one precomputed set of guesses across accounts. At login, \texttt{verifyPassword} uses the stored salt to derive a hash from the entered password and compares it with the stored hash using \texttt{timingSafeEqual}.
+
+\subsection{API design and database patterns}
+
+\begin{itemize}
+  \item \textbf{REST API.} The frontend uses HTTP requests to work with circuits. For example, \texttt{GET /api/circuits} lists circuits and \texttt{POST /api/circuits} creates one. Using standard HTTP methods makes the API easier to understand.
+  \item \textbf{Singleton.} \texttt{Database.getInstance()} gives the server one shared database instance. This lets requests reuse the same connection pool.
+  \item \textbf{Database adapter.} The \texttt{Database} class wraps the PostgreSQL driver. The API calls \texttt{db.query()} and leaves connection setup to \texttt{server/database.js}.
+\end{itemize}
+
+\clearpage
+
+\section{Discussion and conclusion}
+
+
+
+
+
+
+\newpage
+\begin{thebibliography}{9}
+\small
+\raggedright
+\setlength{\itemsep}{0.6em}
+
+\bibitem{falstad}
+P. Falstad and contributors.
+\href{https://www.falstad.com/circuit/}{\emph{Circuit Simulator}}.
+Online. Accessed 3 November 2026.
+
+\bibitem{ltspice}
+Analog Devices.
+\href{https://www.analog.com/en/resources/design-tools-and-calculators/ltspice-simulator.html}{\emph{LTspice}}.
+Online. Accessed 3 November 2026.
+
+\end{thebibliography}
+
+\end{document}
