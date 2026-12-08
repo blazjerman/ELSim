@@ -5,7 +5,6 @@ const pbkdf2Async = promisify(pbkdf2)
 const ITERATIONS = 600_000
 const KEY_LENGTH = 32
 
-// PBKDF2 uses a fresh random salt for each account and is built into Node.js.
 export async function hashPassword(password) {
   const salt = randomBytes(16)
   const hash = await pbkdf2Async(password, salt, ITERATIONS, KEY_LENGTH, 'sha256')
