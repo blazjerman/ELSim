@@ -1,5 +1,6 @@
 \documentclass{article}
 \usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
 \usepackage[hidelinks]{hyperref}
 \usepackage{geometry}
  \geometry{
@@ -51,6 +52,7 @@
 
 \noindent\begin{tabular}{@{}ll}
     Student & \theauthor\\
+    Student ID & 89252122\\
      %Promotor &  dr. \\
      %Co-promotors & ing. Jarne Van Mulders, ing. Guus Leenders
 \end{tabular}
@@ -244,18 +246,20 @@ A salt is a random value stored alongside the hash. It makes identical passwords
 
 \begin{itemize}
   \item \textbf{REST API.} The frontend uses HTTP requests to work with circuits. For example, \texttt{GET /api/circuits} lists circuits and \texttt{POST /api/circuits} creates one. Using standard HTTP methods makes the API easier to understand.
+
+explain why am i using simplified server without framework
+  
   \item \textbf{Singleton.} \texttt{Database.getInstance()} gives the server one shared database instance. This lets requests reuse the same connection pool.
-  \item \textbf{Database adapter.} The \texttt{Database} class wraps the PostgreSQL driver. The API calls \texttt{db.query()} and leaves connection setup to \texttt{server/database.js}.
+%  \item \textbf{Database adapter.} The \texttt{Database} class wraps the PostgreSQL driver. The API calls \texttt{db.query()} and leaves connection setup to \texttt{server/database.js}.
 \end{itemize}
 
 \clearpage
 
 \section{Discussion and conclusion}
 
+ELSim brings schematic editing and ngspice simulation together in the browser. Students can change a circuit and see how its voltages, currents, and waveforms respond. This makes it easier to try ideas and compare the results with what they learned in class.
 
-
-
-
+The simulation runs on the user's device, so large circuits can take longer on slower machines. The account features, saved circuits, and public library require the Express server and a PostgreSQL connection. A useful next step is to try the editor with beginners and use their feedback to improve the controls and error messages.
 
 \newpage
 \begin{thebibliography}{9}
