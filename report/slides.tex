@@ -32,6 +32,16 @@
   \end{tabular}
 \end{frame}
 
+\begin{frame}{Why WebAssembly for ngspice?}
+  \begin{itemize}
+    \item \textbf{WebAssembly:} Reuses the existing ngspice solver in the browser. A Web Worker keeps the editor responsive.
+    \item \textbf{Backend simulation:} Moves computation to the server, but each run needs a network request and uses server resources.
+    \item \textbf{JavaScript solver:} A rewrite would require reimplementing and validating the circuit models and numerical solver.
+  \end{itemize}
+  \medskip
+  \textbf{Why we chose it:} Students can rerun circuits locally using the existing ngspice solver.
+\end{frame}
+
 \begin{frame}{Architecture}
   \begin{block}{Simulation in the browser}
     Schematic editor \(\rightarrow\) netlist \(\rightarrow\) ngspice in a Web Worker
@@ -70,14 +80,6 @@
     \item ELSim combines schematic editing and waveform inspection in the browser.
     \item A Web Worker keeps the editor responsive during simulation. Larger circuits can still take longer on slower devices.
     \item Accounts and the public library let users revisit and share examples. These features depend on the API and database.
-  \end{itemize}
-\end{frame}
-
-\begin{frame}{What could come next?}
-  \begin{itemize}
-    \item Create short classroom exercises around shareable circuits.
-    \item Check simple circuit results against hand calculations and native ngspice.
-    \item Watch beginners use the editor and improve the controls and error messages where they get stuck.
   \end{itemize}
 \end{frame}
 
