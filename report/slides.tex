@@ -1,0 +1,84 @@
+\documentclass[aspectratio=169]{beamer}
+\usepackage[T1]{fontenc}
+\usetheme{Madrid}
+\setbeamertemplate{navigation symbols}{}
+
+\title[]{ELSim}
+\subtitle{A browser-based circuit simulator}
+\author{Blaž Jerman}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{General context}
+  \begin{itemize}
+    \item ELSim lets students build and simulate circuits in a browser.
+    \item For an RC circuit, predict the time constant \(\tau = RC\), then compare it with the simulated waveform.
+    \item Change the resistance and see how the capacitor charging curve changes.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Frameworks and tools}
+  \renewcommand{\arraystretch}{1.6}
+  \begin{tabular}{@{}p{0.29\linewidth}p{0.65\linewidth}@{}}
+    \textbf{React and TypeScript} & Schematic editor and waveform display. \\
+    \textbf{Vite} & Builds the web application. \\
+    \textbf{ngspice and Emscripten} & Run the SPICE engine as WebAssembly in the browser. \\
+    \textbf{Express and PostgreSQL} & API and data storage.
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Architecture}
+  \begin{block}{Simulation in the browser}
+    Schematic editor \(\rightarrow\) netlist \(\rightarrow\) ngspice in a Web Worker
+    \(\rightarrow\) waveforms.
+  \end{block}
+  \begin{block}{Accounts and shared circuits}
+    React frontend \(\rightarrow\) Express API \(\rightarrow\) PostgreSQL.
+    The API checks permissions and reads or writes data.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Login sequence}
+  \centering
+  \includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{sequence_diagram.png}
+\end{frame}
+
+\begin{frame}{Database schema}
+  \centering
+  \includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{DB.png}
+\end{frame}
+
+\begin{frame}{Design patterns}
+  \begin{block}{Singleton}
+    \texttt{Database.getInstance()} gives each server process one shared
+    connection pool. Requests reuse connections from that pool.
+  \end{block}
+  \begin{block}{Database adapter}
+    The \texttt{Database} class wraps the PostgreSQL driver and provides
+    \texttt{db.query()}. This keeps connection setup in one place, while
+    the route handlers still write SQL.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Conclusion}
+  \begin{itemize}
+    \item ELSim combines schematic editing and waveform inspection in the browser.
+    \item A Web Worker keeps the editor responsive during simulation. Larger circuits can still take longer on slower devices.
+    \item Accounts and the public library let users revisit and share examples. These features depend on the API and database.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{What could come next?}
+  \begin{itemize}
+    \item Create short classroom exercises around shareable circuits.
+    \item Check simple circuit results against hand calculations and native ngspice.
+    \item Watch beginners use the editor and improve the controls and error messages where they get stuck.
+  \end{itemize}
+\end{frame}
+
+\end{document}

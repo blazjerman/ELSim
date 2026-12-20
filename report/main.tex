@@ -242,24 +242,27 @@ When a user registers, \texttt{server/password.js} generates a random salt and u
 
 A salt is a random value stored alongside the hash. It makes identical passwords produce different hashes for different accounts and prevents an attacker from reusing one precomputed set of guesses across accounts. At login, \texttt{verifyPassword} uses the stored salt to derive a hash from the entered password and compares it with the stored hash using \texttt{timingSafeEqual}.
 
-\subsection{API design and database patterns}
+\subsection{Design patterns}
 
 \begin{itemize}
-  \item \textbf{REST API.} The frontend uses HTTP requests to work with circuits. For example, \texttt{GET /api/circuits} lists circuits and \texttt{POST /api/circuits} creates one. Using standard HTTP methods makes the API easier to understand.
 
-explain why am i using simplified server without framework
+% explain why am i using simplified server without framework
   
   \item \textbf{Singleton.} \texttt{Database.getInstance()} gives the server one shared database instance. This lets requests reuse the same connection pool.
-%  \item \textbf{Database adapter.} The \texttt{Database} class wraps the PostgreSQL driver. The API calls \texttt{db.query()} and leaves connection setup to \texttt{server/database.js}.
+  \item \textbf{Database adapter.} The \texttt{Database} class wraps the PostgreSQL driver. The API calls \texttt{db.query()} and leaves connection setup to \texttt{server/database.js}.
 \end{itemize}
 
 \clearpage
 
 \section{Discussion and conclusion}
 
-ELSim brings schematic editing and ngspice simulation together in the browser. Students can change a circuit and see how its voltages, currents, and waveforms respond. This makes it easier to try ideas and compare the results with what they learned in class.
+ELSim brings schematic editing and ngspice simulation together in the browser. A student can build an RC circuit, predict its time constant, and compare that prediction with the simulated waveform. Changing one component at a time lets the student see how each value affects the circuit.
 
-The simulation runs on the user's device, so large circuits can take longer on slower machines. The account features, saved circuits, and public library require the Express server and a PostgreSQL connection. A useful next step is to try the editor with beginners and use their feedback to improve the controls and error messages.
+Running ngspice on the user's device keeps simulation work off the server. The Web Worker keeps the editor responsive during a run, although large circuits can still take longer on slower devices. The account features have different requirements. Login, saved circuits, and the public library depend on the Express API and PostgreSQL. Keeping these responsibilities separate allows the simulator to run without an account or a database connection.
+
+Two practical checks would help evaluate the project. First, compare a few simple circuits with hand calculations and run the same netlists in native ngspice to check that the browser version produces consistent results. Second, ask students to build a simple circuit and inspect its output. Where they get stuck can guide improvements to the controls, examples, and error messages.
+
+The editor and simulator provide the core workflow for learning through experimentation. Saved circuits and the public library extend that workflow by giving users a way to revisit their work and share examples with others.
 
 \newpage
 \begin{thebibliography}{9}
