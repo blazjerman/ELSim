@@ -18,5 +18,3 @@ export async function verifyPassword(password, saltHex, expectedHashHex) {
   const actualHash = await pbkdf2Async(password, salt, ITERATIONS, KEY_LENGTH, 'sha256')
   return timingSafeEqual(actualHash, expectedHash)
 }
-
-export const passwordHashSettings = Object.freeze({ iterations: ITERATIONS, keyLength: KEY_LENGTH, digest: 'sha256' })
