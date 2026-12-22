@@ -64,7 +64,7 @@ Beginners may find it difficult to connect circuit theory with the behaviour of 
 
 Users can build circuits, change component values, and observe voltages, currents, and waveforms without installing a desktop application. Simulations run in the browser on the user's machine. The planned platform also includes user accounts, private circuit storage, and a public library where users can share circuits. Other users can open these examples, discuss how they work, and suggest improvements. Administrators will manage users and moderate public content.
 
-For example, a student can build an RC filter, simulate its response, and change the resistance or capacitance to see the effect. The student can compare the results with the expected behaviour from circuit theory. They can then publish the circuit with a question or explanation, allowing other users to comment and suggest changes. This connects individual experimentation with learning from others.
+For example, a student can build an RC filter, simulate its response, and change the resistance or capacitance to see the effect. They can then publish the circuit with a question or explanation, allowing other users to comment and suggest changes. This connects individual experimentation with learning from others.
 
 The current implementation provides the browser editor and ngspice integration. The account, database, sharing, and discussion features are planned. This report presents the requirements, technology choices, architecture, and implementation plan for the platform.
 
@@ -105,7 +105,7 @@ The current implementation provides the browser editor and ngspice integration. 
 The project requires a browser frontend, a simulation engine, a backend API, and a database. The frontend must support circuit editing, simulation controls, and result visualisation. The simulation engine must process circuit descriptions locally in a browser worker and return results without blocking the interface. The backend must manage authentication, access permissions, saved circuits, sharing, comments, and administration. The database must store users, circuits, and community content with their relationships. The frontend must exchange JSON data with the backend over HTTPS, while only the backend accesses the database.
 
 \section{Technological choices}
-The following tables compare three options for each technical block. Yes means the feature is provided directly. No means it is not provided directly and may need additional code or tools.
+The following tables compare three options for each technical block.
 
 \subsection{Backend}
 The backend will use Node.js with Express. The website mainly needs user login, circuit posts, and comments, so several frameworks could meet its needs. Express is selected for a small JavaScript API. NestJS adds more application structure, while Django includes a user account system. With Express, authentication and permissions must be implemented separately.
@@ -240,7 +240,9 @@ Figure~\ref{fig:architecture-login} shows the login flow. The browser sends the 
 
 When a user registers, \texttt{server/password.js} generates a random salt and uses it with the password to create a hash. The registration handler in \texttt{server/app.js} saves only the hash and salt.
 
-A salt is a random value stored alongside the hash. It makes identical passwords produce different hashes for different accounts and prevents an attacker from reusing one precomputed set of guesses across accounts. At login, \texttt{verifyPassword} uses the stored salt to derive a hash from the entered password and compares it with the stored hash using \texttt{timingSafeEqual}.
+%A salt is a random value stored alongside the hash. It makes identical passwords produce different hashes for different accounts and prevents an attacker from reusing one precomputed set of guesses across accounts. At login, \texttt{verifyPassword} uses the stored salt to derive a hash from the entered password and compares it with the stored hash using \texttt{timingSafeEqual}.
+
+A salt is a random value stored alongside the password hash. It makes identical passwords produce different hashes for different accounts. ELSim uses PBKDF2-HMAC-SHA-256 with 600,000 iterations, a 16-byte salt, and a 32-byte hash. The iterations make password guessing slower. Only the hash and salt are stored, not the password. At login, \texttt{verifyPassword} repeats the calculation using the entered password and stored salt. It compares the result with the stored hash using \texttt{timingSafeEqual}.
 
 \subsection{Design patterns}
 
