@@ -62,11 +62,11 @@ ELSim is a browser-based circuit simulator for students and hobbyists. Its goal 
 
 Beginners may find it difficult to connect circuit theory with the behaviour of a circuit. Simulation lets them test ideas and see the effect of changes before building a physical circuit. ELSim aims to support this learning process through an interface that makes circuits easy to edit and results easy to inspect.
 
-Users can build circuits, change component values, and observe voltages, currents, and waveforms without installing a desktop application. Simulations run in the browser on the user's machine. The planned platform also includes user accounts, private circuit storage, and a public library where users can share circuits. Other users can open these examples, discuss how they work, and suggest improvements. Administrators will manage users and moderate public content.
+Users can build circuits, change component values, and observe voltages, currents, and waveforms without installing a desktop application. Simulations run in the browser on the user's machine. ELSim also includes user accounts, private circuit storage, and a public library where users can share circuits. Other users can open these examples, discuss how they work, and suggest improvements. Administrators can manage users and moderate public content.
 
 For example, a student can build an RC filter, simulate its response, and change the resistance or capacitance to see the effect. They can then publish the circuit with a question or explanation, allowing other users to comment and suggest changes. This connects individual experimentation with learning from others.
 
-The current implementation provides the browser editor and ngspice integration. The account, database, sharing, and discussion features are planned. This report presents the requirements, technology choices, architecture, and implementation plan for the platform.
+ELSim includes the browser editor and ngspice simulation. Its Express API and PostgreSQL database support user accounts, private circuit storage, public sharing, and comments. This report describes the requirements, technology choices, and architecture.
 
 
 
@@ -108,7 +108,7 @@ The project requires a browser frontend, a simulation engine, a backend API, and
 The following tables compare three options for each technical block.
 
 \subsection{Backend}
-The backend will use Node.js with Express. The website mainly needs user login, circuit posts, and comments, so several frameworks could meet its needs. Express is selected for a small JavaScript API. NestJS adds more application structure, while Django includes a user account system. With Express, authentication and permissions must be implemented separately.
+The backend uses Node.js with Express. The website mainly needs user login, circuit posts, and comments, so several frameworks could meet its needs. Express is selected for a small JavaScript API. NestJS adds more application structure, while Django includes a user account system. With Express, authentication and permissions must be implemented separately.
 
 \begin{table}[htbp]
 \centering\small
@@ -158,7 +158,7 @@ Bundles Web Worker code & Yes & Yes & No \\
 \end{table}
 
 \subsection{Database}
-PostgreSQL will store users, circuits, posts, and comments. The website does not need specialised database features. MySQL could also meet its requirements. SQLite is simpler to set up because it does not require a database server, but only one writer can write at a time. PostgreSQL is selected for shared storage and supports storing circuit documents as JSON.
+PostgreSQL stores users, circuits, sessions, comments, and reports. The website does not need specialised database features. MySQL could also meet its requirements. SQLite is simpler to set up because it does not require a database server, but only one writer can write at a time. PostgreSQL is selected for shared storage and supports storing circuit documents as JSON.
 
 \begin{table}[htbp]
 \centering\small
@@ -265,6 +265,17 @@ Running ngspice on the user's device keeps simulation work off the server. The W
 Two practical checks would help evaluate the project. First, compare a few simple circuits with hand calculations and run the same netlists in native ngspice to check that the browser version produces consistent results. Second, ask students to build a simple circuit and inspect its output. Where they get stuck can guide improvements to the controls, examples, and error messages.
 
 The editor and simulator provide the core workflow for learning through experimentation. Saved circuits and the public library extend that workflow by giving users a way to revisit their work and share examples with others.
+
+\section{GitHub and online preview}
+
+The source code, report, and slides for this assignment are in the
+\href{https://github.com/blazjerman/ELSim/tree/school-project}{\texttt{school-project} branch}
+of the ELSim GitHub repository.
+
+The \href{https://blazjerman.github.io/ELSim/}{GitHub Pages preview}
+lets visitors try the circuit editor. The preview does not include
+the ngspice engine, so simulations cannot run there. The Pages workflow builds only the web interface.
+The ngspice WebAssembly files are built separately with Emscripten for local use.
 
 \newpage
 \begin{thebibliography}{9}
