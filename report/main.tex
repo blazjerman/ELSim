@@ -58,7 +58,7 @@
 \end{tabular}
 
 \section{Introduction}
-ELSim is a browser-based circuit simulator for students and hobbyists. Its goal is to make circuit simulation easier for beginners by combining schematic editing, visual feedback, and ngspice simulation. The project is inspired by the interactive approach of Falstad/CircuitJS and the analysis tools of LTspice~\cite{falstad,ltspice}.
+ELSim is a browser-based circuit simulator for students and hobbyists. Its goal is to make circuit simulation easier for beginners by combining schematic editing, visual feedback, and ngspice simulation~\cite{ngspice}. The project is inspired by the interactive approach of Falstad/CircuitJS and the analysis tools of LTspice~\cite{falstad,ltspice}.
 
 Beginners may find it difficult to connect circuit theory with the behaviour of a circuit. Simulation lets them test ideas and see the effect of changes before building a physical circuit. ELSim aims to support this learning process through an interface that makes circuits easy to edit and results easy to inspect.
 
@@ -68,7 +68,11 @@ For example, a student can build an RC filter, simulate its response, and change
 
 ELSim includes the browser editor and ngspice simulation. Its Express API and PostgreSQL database support user accounts, private circuit storage, public sharing, and comments. This report describes the requirements, technology choices, and architecture.
 
-
+Several other projects use ngspice for circuit simulation. Some are listed
+on the ngspice website~\cite{ngspice-resources}. The list includes older
+interfaces and tools built for other purposes, such as electronics design
+or model development. ELSim is designed for students who want to draw a
+circuit, change component values, and inspect waveforms in the browser.
 
 \section{Requirements}
 \subsection{Functional requirements}
@@ -292,6 +296,16 @@ Online. Accessed 3 November 2026.
 Analog Devices.
 \href{https://www.analog.com/en/resources/design-tools-and-calculators/ltspice-simulator.html}{\emph{LTspice}}.
 Online. Accessed 3 November 2026.
+
+\bibitem{ngspice}
+ngspice project.
+\href{https://ngspice.sourceforge.io/}{\emph{ngspice: Open Source SPICE Circuit Simulator}}.
+Online. Accessed 23 December 2026.
+
+\bibitem{ngspice-resources}
+ngspice project.
+\href{https://ngspice.sourceforge.io/resources.html}{\emph{Schematic Entry, GUIs and Simulation Environments}}.
+Online. Accessed 23 December 2026.
 
 \end{thebibliography}
 
