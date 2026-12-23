@@ -109,6 +109,11 @@ circuit, change component values, and inspect waveforms in the browser.
 The project requires a browser frontend, a simulation engine, a backend API, and a database. The frontend must support circuit editing, simulation controls, and result visualisation. The simulation engine must process circuit descriptions locally in a browser worker and return results without blocking the interface. The backend must manage authentication, access permissions, saved circuits, sharing, comments, and administration. The database must store users, circuits, and community content with their relationships. The frontend must exchange JSON data with the backend over HTTPS, while only the backend accesses the database.
 
 \section{Technological choices}
+
+Several modern tools can meet ELSim's frontend, backend, and database
+requirements. The most important choice is how to run circuit simulations,
+which is discussed in the simulation engine subsection.
+
 The following tables compare three options for each technical block.
 
 \subsection{Backend}
