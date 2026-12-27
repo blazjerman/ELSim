@@ -122,7 +122,28 @@ ELSim must let students build and simulate circuits in the browser and give regi
 
 
 \subsection{Technical requirements}
-The project requires a browser frontend, a simulation engine, a backend API, and a database. The frontend must support circuit editing, simulation controls, and result visualisation. The simulation engine must process circuit descriptions locally in a browser worker and return results without blocking the interface. The backend must manage authentication, access permissions, saved circuits, sharing, comments, and administration. The database must store users, circuits, and community content with their relationships. The frontend must exchange JSON data with the backend over HTTPS, while only the backend accesses the database.
+
+The browser must support editing a circuit and running a simulation without
+a desktop installation. The editor must keep track of the components, their
+values, and how they are connected. When a user starts a simulation, the
+editor must turn that information and the analysis settings into a SPICE
+netlist.
+
+The editor must send the netlist to a Web Worker so the user interface stays
+responsive during the calculation. The worker must return numerical results
+that the editor can plot as voltage or current waveforms. If a simulation
+fails, the editor must show an error and keep the schematic open for editing.
+
+The frontend must exchange JSON with the API over HTTPS in production.
+The API must check the user's session before returning private circuits or
+accepting changes. It must check circuit ownership before allowing edits or
+deletion, and it must restrict moderation actions to administrators.
+
+Only the API should connect directly to the database. The database must
+store accounts, sessions, and circuit documents, including each circuit's
+owner and visibility. It must also link comments and reports to their
+authors and circuits so the API can retrieve them for the public library
+and moderation.
 
 \section{Technological choices}
 \label{sec:technology}
@@ -273,16 +294,35 @@ A salt is a random value stored alongside the password hash. It makes identical 
 
 \subsection{Design patterns}
 
-The API uses a shared database instance and a small adapter to send queries to PostgreSQL.
+The API uses two patterns to manage database access. The Singleton shares
+a connection pool across requests, and the database adapter gives route
+handlers a simple way to run SQL queries.
+
+\paragraph{Singleton.}
+When \texttt{server/app.js} loads, it calls \texttt{Database.getInstance()}
+and saves the result as \texttt{db}. The first call creates a
+\texttt{Database} instance with a pool of up to five PostgreSQL connections.
+Later calls return the same instance within that server process. This
+lets requests reuse the pool.
+
+\paragraph{Database adapter.}
+The \texttt{Database} class in \texttt{server/database.js} wraps the
+PostgreSQL driver. A route handler passes SQL and its parameters to
+\texttt{db.query(sql, values)}, which forwards them to the driver's pool
+and returns the result. The route handler decides what SQL to run, and the
+adapter manages how the API connects to PostgreSQL.
 
 
-\begin{itemize}
 
-% explain why am i using simplified server without framework
-  
-  \item \textbf{Singleton.} \texttt{Database.getInstance()} gives the server one shared database instance. This lets requests reuse the same connection pool.
-  \item \textbf{Database adapter.} The \texttt{Database} class wraps the PostgreSQL driver. The API calls \texttt{db.query()} and leaves connection setup to \texttt{server/database.js}.
-\end{itemize}
+\paragraph{}
+When the frontend sends \texttt{GET /api/circuits}, the API checks the
+user's session. The handler then uses the Singleton, the shared
+\texttt{db} instance created at startup, to reuse its connection pool.
+It calls \texttt{db.query()} with SQL that selects circuits owned by the
+logged-in user and passes the user's ID as a parameter. The
+database adapter forwards the SQL and parameter to the
+PostgreSQL driver's pool. The handler sends the returned rows as JSON
+under the \texttt{circuits} key.
 
 \clearpage
 
