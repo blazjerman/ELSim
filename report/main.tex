@@ -58,6 +58,7 @@
 \end{tabular}
 
 \section{Introduction}
+\label{sec:introduction}
 ELSim is a browser-based circuit simulator for students and hobbyists. Its goal is to make circuit simulation easier for beginners by combining schematic editing, visual feedback, and ngspice simulation~\cite{ngspice}. The project is inspired by the interactive approach of Falstad/CircuitJS and the analysis tools of LTspice~\cite{falstad,ltspice}.
 
 Beginners may find it difficult to connect circuit theory with the behaviour of a circuit. Simulation lets them test ideas and see the effect of changes before building a physical circuit. ELSim aims to support this learning process through an interface that makes circuits easy to edit and results easy to inspect.
@@ -74,8 +75,22 @@ interfaces and tools built for other purposes, such as electronics design
 or model development. ELSim is designed for students who want to draw a
 circuit, change component values, and inspect waveforms in the browser.
 
+Section~\ref{sec:requirements} defines what ELSim must support, from
+editing and simulating circuits to saving and sharing them.
+Section~\ref{sec:technology} explains why ELSim runs ngspice as WebAssembly
+in the browser. Section~\ref{sec:architecture} shows how the editor, API,
+and database work together, using login as an example.
+Section~\ref{sec:conclusion} discusses the limits of running simulations
+on the user's device and how to evaluate ELSim with students.
+Section~\ref{sec:github} links to the source code and browser preview.
+
 \section{Requirements}
+\label{sec:requirements}
+
+ELSim must let students build and simulate circuits in the browser and give registered users a way to save and share their work.
+
 \subsection{Functional requirements}
+
 \begin{enumerate}
 \item Create and edit circuit schematics, including components, wires, and component values.
 \item Simulate circuits with ngspice and display voltages, currents, and waveforms.
@@ -92,6 +107,7 @@ circuit, change component values, and inspect waveforms in the browser.
 \newpage
 
 \subsection{Non-functional requirements}
+
 \begin{enumerate}
 \item \textbf{Availability:} The system must be available online, with a working database connection for user accounts, saved circuits, and comments.
 \item \textbf{Usability:} The interface must be easy for beginners to use, with clear controls, units, and understandable error messages.
@@ -109,6 +125,7 @@ circuit, change component values, and inspect waveforms in the browser.
 The project requires a browser frontend, a simulation engine, a backend API, and a database. The frontend must support circuit editing, simulation controls, and result visualisation. The simulation engine must process circuit descriptions locally in a browser worker and return results without blocking the interface. The backend must manage authentication, access permissions, saved circuits, sharing, comments, and administration. The database must store users, circuits, and community content with their relationships. The frontend must exchange JSON data with the backend over HTTPS, while only the backend accesses the database.
 
 \section{Technological choices}
+\label{sec:technology}
 
 Several modern tools can meet ELSim's frontend, backend, and database
 requirements. The most important choice is how to run circuit simulations,
@@ -211,6 +228,7 @@ Simulation runs in a Web Worker so the calculation does not block the editor. Th
 The main limitations are the engine download and the user's available processing power and memory. Large circuits may run slowly on weaker devices. The application must report simulation errors clearly. Results should be checked against simple analytical examples and a native ngspice run using the same models and settings.
 
 \section{Architecture}
+\label{sec:architecture}
 
 The React frontend sends account and community requests to the Express API. The API checks permissions and stores data in PostgreSQL. Circuit simulation runs separately in the browser, as described in the previous section.
 
@@ -251,9 +269,12 @@ When a user registers, \texttt{server/password.js} generates a random salt and u
 
 %A salt is a random value stored alongside the hash. It makes identical passwords produce different hashes for different accounts and prevents an attacker from reusing one precomputed set of guesses across accounts. At login, \texttt{verifyPassword} uses the stored salt to derive a hash from the entered password and compares it with the stored hash using \texttt{timingSafeEqual}.
 
-A salt is a random value stored alongside the password hash. It makes identical passwords produce different hashes for different accounts. ELSim uses PBKDF2-HMAC-SHA-256 with 600,000 iterations, a 16-byte salt, and a 32-byte hash. The iterations make password guessing slower. Only the hash and salt are stored, not the password. At login, \texttt{verifyPassword} repeats the calculation using the entered password and stored salt. It compares the result with the stored hash using \texttt{timingSafeEqual}.
+A salt is a random value stored alongside the password hash. It makes identical passwords produce different hashes for different accounts. ELSim uses PBKDF2-HMAC-SHA-256 with 600,000 iterations, a 16-byte salt, and a 32-byte hash. The iterations make password guessing slower. Only the hash and salt are stored, not the password. At login, \texttt{verifyPassword} repeats the calculation using the entered password and stored salt.
 
 \subsection{Design patterns}
+
+The API uses a shared database instance and a small adapter to send queries to PostgreSQL.
+
 
 \begin{itemize}
 
@@ -266,6 +287,7 @@ A salt is a random value stored alongside the password hash. It makes identical 
 \clearpage
 
 \section{Discussion and conclusion}
+\label{sec:conclusion}
 
 ELSim brings schematic editing and ngspice simulation together in the browser. A student can build an RC circuit, predict its time constant, and compare that prediction with the simulated waveform. Changing one component at a time lets the student see how each value affects the circuit.
 
@@ -276,6 +298,7 @@ Two practical checks would help evaluate the project. First, compare a few simpl
 The editor and simulator provide the core workflow for learning through experimentation. Saved circuits and the public library extend that workflow by giving users a way to revisit their work and share examples with others.
 
 \section{GitHub and online preview}
+\label{sec:github}
 
 The source code, report, and slides for this assignment are in the
 \href{https://github.com/blazjerman/ELSim/tree/school-project}{\texttt{school-project} branch}
