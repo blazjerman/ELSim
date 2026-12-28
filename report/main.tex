@@ -3,6 +3,8 @@
 \usepackage[T1]{fontenc}
 \usepackage[hidelinks]{hyperref}
 \usepackage{geometry}
+\usepackage{xcolor}
+\definecolor{revisiongreen}{RGB}{0,105,50}
  \geometry{
  a4paper,
  total={170mm,257mm},
@@ -75,21 +77,35 @@ interfaces and tools built for other purposes, such as electronics design
 or model development. ELSim is designed for students who want to draw a
 circuit, change component values, and inspect waveforms in the browser.
 
-Section~\ref{sec:requirements} defines what ELSim must support, from
-editing and simulating circuits to saving and sharing them.
-Section~\ref{sec:technology} explains why ELSim runs ngspice as WebAssembly
-in the browser. Section~\ref{sec:architecture} shows how the editor, API,
-and database work together, using login as an example.
-Section~\ref{sec:conclusion} discusses the limits of running simulations
-on the user's device and how to evaluate ELSim with students.
-Section~\ref{sec:github} links to the source code and browser preview.
+\begingroup\color{revisiongreen}
+\subsection{Document structure}
+\label{sec:document-structure}
+
+This report is structured as follows.
+
+\begin{itemize}
+  \item Section~\ref{sec:requirements} describes ELSim's requirements.
+  \begin{itemize}
+    \item Section~\ref{sec:functional} covers circuit editing, simulation, and sharing.
+    \item Section~\ref{sec:nonfunctional} covers usability, performance, and privacy.
+    \item Section~\ref{sec:technical} sets out what the browser, API, and database must support.
+  \end{itemize}
+  \item Section~\ref{sec:technology} explains the technology choices, including why ngspice runs in the browser as WebAssembly.
+  \item Section~\ref{sec:architecture} describes the database schema, login flow, and design patterns used by the API.
+  \item Section~\ref{sec:conclusion} discusses the limits of browser simulation and how to evaluate ELSim with students.
+  \item Section~\ref{sec:github} links to the source code and explains what the online preview supports.
+\end{itemize}
+\par\endgroup
 
 \section{Requirements}
 \label{sec:requirements}
 
+\begingroup\color{revisiongreen}
 ELSim must let students build and simulate circuits in the browser and give registered users a way to save and share their work.
+\par\endgroup
 
 \subsection{Functional requirements}
+\label{sec:functional}
 
 \begin{enumerate}
 \item Create and edit circuit schematics, including components, wires, and component values.
@@ -107,6 +123,7 @@ ELSim must let students build and simulate circuits in the browser and give regi
 \newpage
 
 \subsection{Non-functional requirements}
+\label{sec:nonfunctional}
 
 \begin{enumerate}
 \item \textbf{Availability:} The system must be available online, with a working database connection for user accounts, saved circuits, and comments.
@@ -122,7 +139,9 @@ ELSim must let students build and simulate circuits in the browser and give regi
 
 
 \subsection{Technical requirements}
+\label{sec:technical}
 
+\begingroup\color{revisiongreen}
 The browser must support editing a circuit and running a simulation without
 a desktop installation. The editor must keep track of the components, their
 values, and how they are connected. When a user starts a simulation, the
@@ -144,6 +163,7 @@ store accounts, sessions, and circuit documents, including each circuit's
 owner and visibility. It must also link comments and reports to their
 authors and circuits so the API can retrieve them for the public library
 and moderation.
+\par\endgroup
 
 \section{Technological choices}
 \label{sec:technology}
@@ -294,6 +314,7 @@ A salt is a random value stored alongside the password hash. It makes identical 
 
 \subsection{Design patterns}
 
+\begingroup\color{revisiongreen}
 The API uses two patterns to manage database access. The Singleton shares
 a connection pool across requests, and the database adapter gives route
 handlers a simple way to run SQL queries.
@@ -323,6 +344,7 @@ logged-in user and passes the user's ID as a parameter. The
 database adapter forwards the SQL and parameter to the
 PostgreSQL driver's pool. The handler sends the returned rows as JSON
 under the \texttt{circuits} key.
+\par\endgroup
 
 \clearpage
 
