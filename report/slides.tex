@@ -14,12 +14,19 @@
   \titlepage
 \end{frame}
 
-\begin{frame}{General context}
+\begin{frame}{Introduction}
   \begin{itemize}
     \item ELSim is a virtual workbench for learning how electrical circuits work.
     \item Students connect parts, such as a battery and a light bulb, using wires in a web browser.
     \item They can change the settings and see what happens, such as the bulb becoming brighter or dimmer, without needing real parts.
   \end{itemize}
+\end{frame}
+
+\begin{frame}{ELSim in action \href{http://127.0.0.1:5173/}{\underline{(local)}}}
+  \centering
+  \IfFileExists{rlc.png}{%
+    \includegraphics[width=\linewidth,keepaspectratio]{rlc.png}%
+  }{}
 \end{frame}
 
 \begin{frame}{Frameworks and tools}
@@ -39,7 +46,7 @@
     \item \textbf{JavaScript solver:} A rewrite would require reimplementing and validating the circuit models and numerical solver.
   \end{itemize}
   \medskip
-  \textbf{Why we chose it:} Students can rerun circuits locally using the existing ngspice solver.
+  \textbf{Why we chose it:} Users can rerun circuits locally using the existing ngspice solver.
 \end{frame}
 
 \begin{frame}{Architecture}
@@ -55,12 +62,12 @@
 
 \begin{frame}{Login sequence}
   \centering
-  \includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{sequence_diagram.png}
+  \includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{sequence_diagram.png}
 \end{frame}
 
 \begin{frame}{Database schema}
   \centering
-  \includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{DB_new.png}
+  \includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{DB_new.png}
 \end{frame}
 
 \begin{frame}{Design patterns}
